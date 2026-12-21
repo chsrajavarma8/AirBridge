@@ -1,0 +1,13 @@
+# gitleaks configuration: all default rules, plus an allowlist for the two cryptography
+# test-vector files. Their hex values are computed from fixed dummy inputs (for example
+# 32 bytes of 0x01) so the phone and computer implementations can be compared; they are
+# not secrets and protect nothing.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public cryptography test vectors"
+paths = [
+  '''AirBridge\.Mobile/src/services/e2e\.test\.ts''',
+  '''AirBridge\.Tests/CryptoVectorTests\.cs''',
+]
