@@ -28,4 +28,4 @@ On iPhone: **Settings → Apps → Safari → Advanced → Website Data**, find 
 
 Questions: open an issue at **https://github.com/chsrajavarma8/AirBridge/issues** or email **satyanarayanarajavarma@gmail.com**.
 
-*Written in plain language; not reviewed by a lawyer.*
+Note: Written in plain language; not reviewed by a lawyer.

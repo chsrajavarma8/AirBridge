@@ -15,7 +15,7 @@ AirBridge is published by **Chekuri Satyanarayana Raja Varma**, India ("I", "me"
 
 AirBridge keeps a small amount of information on the computer it runs on, inside your own user account:
 
-- **Files you receive.** Saved in the folder you choose (by default a folder called *AirBridge* inside *Downloads*). While a file is still arriving, an unfinished copy is kept in a hidden folder there; it is deleted if the transfer fails, is cancelled or is not continued within 10 minutes.
+- **Files you receive.** Saved in the folder you choose (by default a folder called **AirBridge** inside **Downloads**). While a file is still arriving, an unfinished copy is kept in a hidden folder there; it is deleted if the transfer fails, is cancelled or is not continued within 10 minutes.
 - **Paired devices.** For each phone you pair: the name typed on the phone, the kind of device and browser, its address on your local network, when it was paired and last seen, when it must pair again, and whether it may save files without asking. A secret key that proves the phone is yours is also kept. This list is stored **encrypted** so that other user accounts and other computers cannot read it.
 - **Settings.** Your choices, such as theme, language, folders and security options, stored **encrypted**. If you set a PIN, only a scrambled one-way fingerprint of it is stored, never the PIN itself.
 - **A security certificate**, only if you turn on HTTPS. Stored encrypted.
@@ -28,7 +28,7 @@ AirBridge on the phone runs in your web browser. The browser keeps:
 - a device number and a secret key, so the phone can reconnect without pairing again;
 - the device name you typed, and whether you turned the phone's Encrypt switch off.
 
-Files you receive on the phone are saved where you choose (for example *Files* or *Photos*). Clearing your browser's website data for AirBridge removes everything above, and the phone will need to pair again.
+Files you receive on the phone are saved where you choose (for example **Files** or **Photos**). Clearing your browser's website data for AirBridge removes everything above, and the phone will need to pair again.
 
 ## What travels over your Wi-Fi
 
@@ -38,7 +38,7 @@ AirBridge only talks to devices on your own local network. It does not accept co
 
 ## When AirBridge opens the internet
 
-Only when **you** choose to: for example the *Send feedback* or *Report a bug* buttons open your own email app or web browser. Nothing is sent until you send it yourself.
+Only when **you** choose to: for example the **Send feedback** or **Report a bug** buttons open your own email app or web browser. Nothing is sent until you send it yourself.
 
 ## Children
 
@@ -58,4 +58,4 @@ If this policy changes, the new version will come with an app update and will sh
 
 Questions about privacy: open an issue at **https://github.com/chsrajavarma8/AirBridge/issues** or email **satyanarayanarajavarma@gmail.com**.
 
-*This policy was written to describe the app accurately in plain language. It has not been reviewed by a lawyer; anyone redistributing AirBridge commercially should have it reviewed by a qualified legal professional.*
+Note: This policy was written to describe the app accurately in plain language. It has not been reviewed by a lawyer; anyone redistributing AirBridge commercially should have it reviewed by a qualified legal professional.

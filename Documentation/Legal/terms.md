@@ -38,7 +38,7 @@ To the fullest extent permitted by law, the publisher is **not liable** for any 
 
 ## 7. Third-party components
 
-AirBridge includes open-source components from other authors under their own licenses. See *Open-source licenses* in the app.
+AirBridge includes open-source components from other authors under their own licenses. See **Open-source licenses** in the app.
 
 ## 8. Changes
 
@@ -52,4 +52,4 @@ These terms are governed by the laws of India, without regard to conflict-of-law
 
 Questions about these terms: open an issue at **https://github.com/chsrajavarma8/AirBridge/issues** or email **satyanarayanarajavarma@gmail.com**.
 
-*These terms are written in plain language and have not been reviewed by a lawyer. Have them reviewed by a qualified legal professional before relying on them commercially.*
+Note: These terms are written in plain language and have not been reviewed by a lawyer. Have them reviewed by a qualified legal professional before relying on them commercially.

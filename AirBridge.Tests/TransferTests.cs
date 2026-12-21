@@ -579,6 +579,7 @@ public sealed class TransferTests : IAsyncLifetime
         h.Config.ConfirmEveryConnection = true;
         Assert.Equal(HttpStatusCode.OK, await h.Phone(token).OpenAsync());
         using var ws = await ConnectWsAsync();
+        await ReceiveJsonAsync(ws, "connection:pending"); // the socket is registered and waiting
         var pending = Assert.Single(h.Server.Channels.AwaitingApproval());
         Assert.True(h.Server.Channels.Approve(pending.Sid));
         h.Server.Hub.NotifyApproved(h.Server.Channels.Get(pending.Sid)!);
