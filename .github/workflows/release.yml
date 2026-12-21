@@ -41,24 +41,6 @@ jobs:
             Installer/Output/AirBridge-Setup.exe
             Installer/Output/AirBridge-*-win-x64-portable.zip
 
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: |
-          packaging/package-unix.sh osx-arm64 out
-          packaging/package-unix.sh osx-x64 out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: out/*
-
   linux:
     runs-on: ubuntu-latest
     steps:
@@ -78,7 +60,7 @@ jobs:
           path: out/*
 
   publish:
-    needs: [windows, macos, linux]
+    needs: [windows, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -95,3 +77,30 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --title "AirBridge ${GITHUB_REF_NAME#v}" \
             --notes "Downloads for Windows, macOS and Ubuntu. Verify a download with checksums.txt (SHA-256). See the README for install steps." \
           || gh release upload "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
+
+  # macOS packages are added to the release by their own job, so a shortage of macOS runners
+  # never holds back the Windows and Ubuntu downloads. Re-run this job if it was cancelled.
+  macos:
+    needs: publish
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: |
+          packaging/package-unix.sh osx-arm64 out
+          packaging/package-unix.sh osx-x64 out
+      - name: Add to release (with checksums)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          gh release download "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" -p checksums.txt -O existing.txt
+          shasum -a 256 AirBridge-* > mac.txt
+          cat mac.txt existing.txt | awk '!seen[$2]++' | sort -k2 > checksums.txt
+          gh release upload "${GITHUB_REF_NAME}" AirBridge-* checksums.txt --repo "${GITHUB_REPOSITORY}" --clobber

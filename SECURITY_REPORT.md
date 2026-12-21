@@ -94,7 +94,9 @@ Every time the phone connects, both sides make **new ephemeral X25519 keys** and
 | `dotnet list package --vulnerable --include-transitive` | All NuGet packages | **0 vulnerable** |
 | `npm audit` | Phone app (incl. development tools) | **0 vulnerabilities** (the test runner was upgraded from Vitest 3 to 5 to fix 3 advisories in development-only packages) |
 | Secret scan of every committed file (pattern scan: private keys, cloud/API tokens, passwords, certificate files) | Repository | **0 findings** |
-| CodeQL (C#, JavaScript/TypeScript, security-extended) and gitleaks | Repository | Workflows added; they run on GitHub on every push. Results were **not available locally**. |
+| CodeQL (C#, JavaScript/TypeScript, security-extended) on GitHub | Repository | **C#: 0 alerts. JavaScript: 1 medium alert** (`js/missing-origin-check` in the phone's file-hashing worker). It is a dedicated worker, which only its own page can message, so it was not exploitable; an origin check and message validation were added anyway. |
+| gitleaks secret scan on GitHub (full history) | Repository | **Passed** after allow-listing the two cryptography test-vector files (their values come from fixed dummy inputs and are not secrets); the first run flagged exactly those two lines |
+| GitHub CI on Windows and Ubuntu | Tests, Windows app build, vulnerability scans; terminal app build and live start-up check on Ubuntu | **Passed** (a test that was timing-sensitive on the slower CI machine was fixed first) |
 
 ## 4. OWASP ASVS 4.0 checklist (relevant parts)
 
@@ -117,7 +119,7 @@ Every time the phone connects, both sides make **new ephemeral X25519 keys** and
 
 1. **The phone page is delivered over plain HTTP by default.** File contents and names are encrypted end to end, but the page's code itself arrives unencrypted. An *active* attacker on the same Wi-Fi could, in principle, replace that code before it reaches the phone and thereby defeat the protection. Defences: use AirBridge on trusted, password-protected Wi-Fi; or turn on **HTTPS** in Settings and check the certificate fingerprint shown on the computer when Safari asks. A self-signed certificate cannot be trusted automatically by Safari; this is a limitation of local-network web apps.
 2. **Large encrypted downloads to the phone:** encrypted files are decrypted inside the phone's browser, which must hold the whole file in memory. Above the in-page limit (default 512 MB, configurable), the computer refuses to send a file encrypted and explains why. Sending large files from the phone to the computer has no such limit.
-3. **Not tested on a real iPhone, a real Mac or real Ubuntu here.** The phone side was tested in WebKit (Safari's engine) emulating an iPhone 15; the terminal app was tested on Windows. macOS and Ubuntu builds are built and smoke-tested by the GitHub CI workflows.
+3. **Not tested on a real iPhone or a real Mac.** The phone side was tested in WebKit (Safari's engine) emulating an iPhone 15. The terminal app was tested end to end on Windows; on Ubuntu and macOS the GitHub CI builds it and checks that it starts and serves the phone page, but pairing and transfers were not run there.
 4. **No independent audit.** The design uses only standard primitives and libraries, but has not been reviewed by an external security firm.
 5. **Unsigned builds** trigger Windows SmartScreen and macOS Gatekeeper warnings unless a code-signing certificate is configured. Always compare downloads with `checksums.txt`.
 6. **VPN and client-isolation detection** are best-effort hints (by adapter name and a self-reachability check), not guarantees.
