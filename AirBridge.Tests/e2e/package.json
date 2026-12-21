@@ -1,0 +1,16 @@
+{
+  "name": "airbridge-acceptance",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end acceptance test: real AirBridge.exe (driven via UI Automation) + iPhone Safari emulated with Playwright WebKit over the real Wi-Fi address",
+  "scripts": {
+    "test": "node acceptance.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
+  }
+}

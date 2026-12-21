@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    AirBridge for macOS and Linux (also runs on Windows): a terminal app that hosts the same
+    server, pairing, encryption and transfer engine as the Windows app. It prints the address,
+    a QR code and pairing codes in the terminal and is controlled with short commands.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>airbridge</AssemblyName>
+    <RootNamespace>AirBridge.Host</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AirBridge.Server\AirBridge.Server.csproj" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\Documentation\Legal\*.md" Link="Legal\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\AirBridge.Mobile\dist\**\*" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

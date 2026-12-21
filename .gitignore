@@ -1,0 +1,61 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+Installer/Output/
+Installer/.tools/
+dist/
+dist-electron/
+release/
+*.nupkg
+
+# Dependencies
+node_modules/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+AirBridge.Tests/e2e/artifacts/
+
+# Logs
+logs/
+*.log
+
+# Secrets, certificates and signing keys (never commit these)
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.cer
+*.snk
+*.keystore
+*.jks
+*.mobileprovision
+*.p8
+secrets.json
+*.secrets
+https-certificate.bin
+.storage-key
+
+# User settings and local data
+settings.json
+sessions.json
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python caches
+__pycache__/
+*.pyc

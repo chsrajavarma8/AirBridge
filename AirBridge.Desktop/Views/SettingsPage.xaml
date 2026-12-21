@@ -1,0 +1,460 @@
+<Page x:Class="AirBridge.Desktop.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:tk="using:CommunityToolkit.WinUI.Controls"
+      xmlns:vm="using:AirBridge.Desktop.ViewModels"
+      xmlns:svc="using:AirBridge.Desktop.Services"
+      xmlns:local="using:AirBridge.Desktop.Views"
+      Background="Transparent">
+  <Page.Resources>
+    <local:PassThroughConverter x:Key="PassThrough" />
+    <Style TargetType="tk:SettingsCard">
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style TargetType="tk:SettingsExpander">
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+  </Page.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <StackPanel Padding="16,8,8,16" Spacing="4">
+      <TextBlock Text="{x:Bind Loc.S['Settings.Title'], Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" Margin="12,0,0,12" />
+      <ListView x:Name="Categories" SelectionMode="Single" SelectionChanged="Categories_SelectionChanged" AutomationProperties.AutomationId="SettingsCategories">
+        <ListViewItem Tag="Appearance" AutomationProperties.AutomationId="CatAppearance">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE790;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.Appearance'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+        <ListViewItem Tag="Language" AutomationProperties.AutomationId="CatLanguage">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xF2B7;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.Language'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+        <ListViewItem Tag="Files" AutomationProperties.AutomationId="CatFiles">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE8B7;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.Files'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+        <ListViewItem Tag="Network" AutomationProperties.AutomationId="CatNetwork">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE701;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.Network'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+        <ListViewItem Tag="Security" AutomationProperties.AutomationId="CatSecurity">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE72E;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.Security'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+        <ListViewItem Tag="Startup" AutomationProperties.AutomationId="CatStartup">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE7E8;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.Startup'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+        <ListViewItem Tag="About" AutomationProperties.AutomationId="CatAbout">
+          <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE946;" FontSize="16" /><TextBlock Text="{x:Bind Loc.S['Cat.About'], Mode=OneWay}" /></StackPanel>
+        </ListViewItem>
+      </ListView>
+    </StackPanel>
+
+    <ScrollViewer Grid.Column="1" x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+      <Grid Padding="16,8,32,32" MaxWidth="920" HorizontalAlignment="Stretch">
+
+        <!-- ===================== A. Appearance ===================== -->
+        <StackPanel x:Name="AppearancePanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.Appearance'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Appearance.Theme'], Mode=OneWay}" Description="{x:Bind Loc.S['Appearance.ThemeDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE793;" /></tk:SettingsCard.HeaderIcon>
+            <ComboBox SelectedIndex="{x:Bind VM.ThemeIndex, Mode=TwoWay}" MinWidth="180" AutomationProperties.AutomationId="ThemeCombo">
+              <ComboBoxItem Content="{x:Bind Loc.S['Appearance.System'], Mode=OneWay}" />
+              <ComboBoxItem Content="{x:Bind Loc.S['Appearance.Light'], Mode=OneWay}" />
+              <ComboBoxItem Content="{x:Bind Loc.S['Appearance.Dark'], Mode=OneWay}" />
+            </ComboBox>
+          </tk:SettingsCard>
+
+          <tk:SettingsExpander Header="{x:Bind Loc.S['Appearance.Accent'], Mode=OneWay}" Description="{x:Bind Loc.S['Appearance.AccentDesc'], Mode=OneWay}" IsExpanded="True">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE2B1;" /></tk:SettingsExpander.HeaderIcon>
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard ContentAlignment="Left">
+                <ItemsControl ItemsSource="{x:Bind VM.AccentPresets, Mode=OneWay}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <Button Width="36" Height="36" Padding="0" CornerRadius="18" Tag="{x:Bind Key}" Click="Preset_Click"
+                              ToolTipService.ToolTip="{x:Bind Label}" AutomationProperties.Name="{x:Bind Label}"
+                              Background="{x:Bind local:SettingsPage.SwatchBrush(Key)}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
+                        <FontIcon Glyph="&#xE770;" FontSize="14" Visibility="{x:Bind local:SettingsPage.IsSystemSwatch(Key)}" />
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </tk:SettingsCard>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Appearance.Custom'], Mode=OneWay}">
+                <ToggleSwitch IsOn="{x:Bind VM.UseCustomAccent, Mode=TwoWay}" AutomationProperties.AutomationId="CustomAccentToggle" />
+              </tk:SettingsCard>
+              <tk:SettingsCard ContentAlignment="Left" Visibility="{x:Bind VM.UseCustomAccent, Mode=OneWay}">
+                <ColorPicker x:Name="AccentPicker" Color="{x:Bind VM.AccentColor, Mode=TwoWay}" IsAlphaEnabled="False" IsMoreButtonVisible="True"
+                             IsColorSliderVisible="True" IsColorChannelTextInputVisible="True" IsHexInputVisible="True"
+                             AutomationProperties.AutomationId="AccentPicker" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+
+          <tk:SettingsExpander Header="{x:Bind Loc.S['Appearance.AppColor'], Mode=OneWay}" Description="{x:Bind Loc.S['Appearance.AppColorDesc'], Mode=OneWay}">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE771;" /></tk:SettingsExpander.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.UseTint, Mode=TwoWay}" />
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard ContentAlignment="Left">
+                <ColorPicker Color="{x:Bind VM.TintColor, Mode=TwoWay}" IsAlphaEnabled="False" IsHexInputVisible="True" IsEnabled="{x:Bind VM.UseTint, Mode=OneWay}" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+
+          <tk:SettingsCard Header="{x:Bind Loc.S['Appearance.Background'], Mode=OneWay}" Description="{x:Bind Loc.S['Appearance.BackgroundDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7F7;" /></tk:SettingsCard.HeaderIcon>
+            <ComboBox SelectedIndex="{x:Bind VM.BackdropIndex, Mode=TwoWay}" MinWidth="180">
+              <ComboBoxItem Content="Mica" />
+              <ComboBoxItem Content="Mica Alt" />
+              <ComboBoxItem Content="Acrylic" />
+              <ComboBoxItem Content="{x:Bind Loc.S['Appearance.Solid'], Mode=OneWay}" />
+            </ComboBox>
+          </tk:SettingsCard>
+
+          <tk:SettingsExpander Header="{x:Bind Loc.S['Appearance.Window'], Mode=OneWay}" Description="{x:Bind Loc.S['Appearance.WindowDesc'], Mode=OneWay}">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE737;" /></tk:SettingsExpander.HeaderIcon>
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Appearance.OnTop'], Mode=OneWay}">
+                <ToggleSwitch IsOn="{x:Bind VM.AlwaysOnTop, Mode=TwoWay}" />
+              </tk:SettingsCard>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Appearance.RememberWindow'], Mode=OneWay}">
+                <ToggleSwitch IsOn="{x:Bind VM.RememberWindowPlacement, Mode=TwoWay}" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+
+          <tk:SettingsCard Header="{x:Bind Loc.S['Appearance.Animations'], Mode=OneWay}" Description="{x:Bind Loc.S['Appearance.AnimationsDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE916;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.Animations, Mode=TwoWay}" AutomationProperties.AutomationId="AnimationsToggle" />
+          </tk:SettingsCard>
+          <TextBlock Text="{x:Bind VM.AnimationsNote, Mode=OneWay}" Visibility="{x:Bind local:Conv.VisStr(VM.AnimationsNote), Mode=OneWay}"
+                     Style="{StaticResource CaptionTextBlockStyle}" Margin="4,4,0,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <!-- ===================== B. Language ===================== -->
+        <StackPanel x:Name="LanguagePanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.Language'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Language.App'], Mode=OneWay}" Description="{x:Bind Loc.S['Language.Desc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xF2B7;" /></tk:SettingsCard.HeaderIcon>
+            <ComboBox ItemsSource="{x:Bind VM.Languages}" SelectedItem="{x:Bind VM.Language, Mode=TwoWay, Converter={StaticResource PassThrough}}"
+                      MinWidth="220" AutomationProperties.AutomationId="LanguageCombo" />
+          </tk:SettingsCard>
+          <TextBlock Text="{x:Bind Loc.S['Language.Note'], Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Margin="4,8,0,0"
+                     TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <!-- ===================== C. Files ===================== -->
+        <StackPanel x:Name="FilesPanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.Files'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Files.Location'], Mode=OneWay}" Description="{x:Bind VM.DownloadDir, Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE838;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Bind Loc.S['Files.Change'], Mode=OneWay}" Click="ChangeFolder_Click" AutomationProperties.AutomationId="ChangeFolderButton" />
+              <Button Content="{x:Bind Loc.S['Files.Open'], Mode=OneWay}" Command="{x:Bind VM.OpenDownloadDirCommand}" />
+              <Button Content="{x:Bind Loc.S['Files.Reset'], Mode=OneWay}" Command="{x:Bind VM.ResetDownloadDirCommand}"
+                      Visibility="{x:Bind local:Conv.VisNot(VM.IsDefaultDownloadDir), Mode=OneWay}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Files.QuickSave'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.QuickSaveDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE945;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.QuickSave, Mode=TwoWay}" AutomationProperties.AutomationId="QuickSaveToggle" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Files.SenderFolders'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.SenderFoldersDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8F4;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.SenderFolders, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Files.Ask'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.AskDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8C8;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.AskBeforeOverwrite, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Files.OpenAfter'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.OpenAfterDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xED25;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.OpenFolderAfterSave, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsExpander Header="{x:Bind Loc.S['Files.Advanced'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.AdvancedDesc'], Mode=OneWay}">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE9E9;" /></tk:SettingsExpander.HeaderIcon>
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Files.Buffer'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.BufferDesc'], Mode=OneWay}">
+                <NumberBox Value="{x:Bind VM.BufferKb, Mode=TwoWay}" Minimum="16" Maximum="4096" SmallChange="64" SpinButtonPlacementMode="Compact" MinWidth="140" />
+              </tk:SettingsCard>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Files.InPage'], Mode=OneWay}" Description="{x:Bind Loc.S['Files.InPageDesc'], Mode=OneWay}">
+                <NumberBox Value="{x:Bind VM.InPageLimitMb, Mode=TwoWay}" Minimum="16" Maximum="2048" SmallChange="64" SpinButtonPlacementMode="Compact" MinWidth="140" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+        </StackPanel>
+
+        <!-- ===================== D. Network ===================== -->
+        <StackPanel x:Name="NetworkPanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.Network'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <Border Style="{StaticResource CardStyle}" Margin="0,0,0,4">
+            <Grid ColumnSpacing="24">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+              </Grid.RowDefinitions>
+              <TextBlock Text="{x:Bind Loc.S['Network.Server'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind VM.Home.ServerStatusText, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="1" Text="{x:Bind Loc.S['Device.Server'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind VM.Home.ServerName, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="2" Text="{x:Bind Loc.S['Device.Laptop'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Bind VM.Home.LaptopName, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="3" Text="{x:Bind Loc.S['Network.Ssid'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Bind VM.Home.Ssid, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="4" Text="{x:Bind Loc.S['Network.Ip'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="{x:Bind VM.Home.Ipv4, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="5" Text="{x:Bind Loc.S['Network.Port'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="5" Grid.Column="1" Text="{x:Bind VM.Home.PortText, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="6" Text="{x:Bind Loc.S['Network.Interface'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="6" Grid.Column="1" Text="{x:Bind VM.Home.InterfaceText, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="7" Text="{x:Bind Loc.S['Network.Url'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="7" Grid.Column="1" Text="{x:Bind VM.Home.Url, Mode=OneWay}" Style="{StaticResource ValueText}" />
+              <TextBlock Grid.Row="8" Text="{x:Bind Loc.S['Network.ConnectedDevice'], Mode=OneWay}" Style="{StaticResource LabelText}" />
+              <TextBlock Grid.Row="8" Grid.Column="1" Text="{x:Bind VM.Home.ConnectionStatusText, Mode=OneWay}" Style="{StaticResource ValueText}" />
+            </Grid>
+          </Border>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Network.ServerControl'], Mode=OneWay}" Description="{x:Bind VM.Home.ServerStatusText, Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE968;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Bind Loc.S['Server.Start'], Mode=OneWay}" Command="{x:Bind VM.StartServerCommand}" IsEnabled="{x:Bind local:Conv.Not(VM.Home.ServerRunning), Mode=OneWay}"
+                      Style="{StaticResource AccentButtonStyle}" AutomationProperties.AutomationId="SettingsStartServer" />
+              <Button Content="{x:Bind Loc.S['Server.Stop'], Mode=OneWay}" Click="StopServer_Click" IsEnabled="{x:Bind VM.Home.ServerRunning, Mode=OneWay}"
+                      AutomationProperties.AutomationId="SettingsStopServer" />
+              <Button Content="{x:Bind Loc.S['Server.Restart'], Mode=OneWay}" Command="{x:Bind VM.RestartServerCommand}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Network.PortSetting'], Mode=OneWay}" Description="{x:Bind Loc.S['Network.PortDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE774;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Spacing="4" HorizontalAlignment="Right">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <NumberBox Value="{x:Bind VM.PortValue, Mode=TwoWay}" Minimum="1024" Maximum="65535" MinWidth="120" AutomationProperties.AutomationId="PortBox" />
+                <Button Content="{x:Bind Loc.S['Common.Apply'], Mode=OneWay}" Command="{x:Bind VM.ApplyPortCommand}" />
+              </StackPanel>
+              <TextBlock Text="{x:Bind VM.PortMessage, Mode=OneWay}" Visibility="{x:Bind local:Conv.VisStr(VM.PortMessage), Mode=OneWay}"
+                         Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" MaxWidth="300" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Network.LaptopName'], Mode=OneWay}" Description="{x:Bind Loc.S['Network.LaptopNameDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7F8;" /></tk:SettingsCard.HeaderIcon>
+            <TextBox Text="{x:Bind VM.DeviceName, Mode=TwoWay}" MinWidth="220" MaxLength="60" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Network.ServerName'], Mode=OneWay}" Description="{x:Bind Loc.S['Network.ServerNameDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8AB;" /></tk:SettingsCard.HeaderIcon>
+            <TextBox Text="{x:Bind VM.ServerName, Mode=TwoWay}" MinWidth="220" MaxLength="60" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Network.AllowPairing'], Mode=OneWay}" Description="{x:Bind Loc.S['Network.AllowPairingDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8D7;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button Content="{x:Bind Loc.S['Network.Regenerate'], Mode=OneWay}" Command="{x:Bind VM.RegeneratePairingCodesCommand}" />
+              <ToggleSwitch IsOn="{x:Bind VM.PairingEnabled, Mode=TwoWay}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsExpander Header="{x:Bind Loc.S['Network.Diagnostics'], Mode=OneWay}" Description="{x:Bind VM.DiagnosticsText, Mode=OneWay}" IsExpanded="True">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE9D9;" /></tk:SettingsExpander.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Bind Loc.S['Network.Refresh'], Mode=OneWay}" Command="{x:Bind VM.RefreshNetworkCommand}" />
+              <Button Content="{x:Bind Loc.S['Network.RunDiagnostics'], Mode=OneWay}" Command="{x:Bind VM.RunDiagnosticsCommand}" />
+            </StackPanel>
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Warn.AllowFirewall'], Mode=OneWay}" Description="{x:Bind Loc.S['Network.FirewallDesc'], Mode=OneWay}">
+                <Button Content="{x:Bind Loc.S['Warn.AllowFirewall'], Mode=OneWay}" Command="{x:Bind VM.AllowFirewallCommand}" />
+              </tk:SettingsCard>
+              <tk:SettingsCard ContentAlignment="Left">
+                <TextBlock Text="{x:Bind VM.IsolationNote, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+        </StackPanel>
+
+        <!-- ===================== E. Security ===================== -->
+        <StackPanel x:Name="SecurityPanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.Security'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Security.Pin'], Mode=OneWay}" Description="{x:Bind Loc.S['Security.PinDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE72E;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Bind Loc.S['Security.SetPin'], Mode=OneWay}" Click="SetPin_Click" Visibility="{x:Bind local:Conv.VisNot(VM.PinEnabled), Mode=OneWay}"
+                      Style="{StaticResource AccentButtonStyle}" AutomationProperties.AutomationId="SetPinButton" />
+              <Button Content="{x:Bind Loc.S['Security.ChangePin'], Mode=OneWay}" Click="SetPin_Click" Visibility="{x:Bind VM.PinEnabled, Mode=OneWay}" />
+              <Button Content="{x:Bind Loc.S['Security.RemovePin'], Mode=OneWay}" Click="RemovePin_Click" Visibility="{x:Bind VM.PinEnabled, Mode=OneWay}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Encrypt.Label'], Mode=OneWay}" Description="{x:Bind Loc.S['Encrypt.Desc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE72E;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch x:Name="SecurityEncryptToggle" IsOn="{x:Bind VM.RequireEncryption, Mode=OneWay}" Toggled="SecurityEncrypt_Toggled"
+                          AutomationProperties.AutomationId="SettingsEncryptToggle" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Security.ConfirmEvery'], Mode=OneWay}" Description="{x:Bind Loc.S['Security.ConfirmEveryDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8FB;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.ConfirmEveryConnection, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Security.BindIp'], Mode=OneWay}" Description="{x:Bind Loc.S['Security.BindIpDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE968;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.BindToPairedAddress, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Security.Idle'], Mode=OneWay}" Description="{x:Bind Loc.S['Security.IdleDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE823;" /></tk:SettingsCard.HeaderIcon>
+            <ComboBox ItemsSource="{x:Bind VM.IdleLabels, Mode=OneWay}" SelectedIndex="{x:Bind VM.IdleIndex, Mode=TwoWay}" MinWidth="160" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Security.Trust'], Mode=OneWay}" Description="{x:Bind Loc.S['Security.TrustDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE787;" /></tk:SettingsCard.HeaderIcon>
+            <ComboBox ItemsSource="{x:Bind VM.TrustLabels, Mode=OneWay}" SelectedIndex="{x:Bind VM.TrustIndex, Mode=TwoWay}" MinWidth="160" />
+          </tk:SettingsCard>
+          <tk:SettingsExpander Header="{x:Bind Loc.S['Security.Https'], Mode=OneWay}" Description="{x:Bind Loc.S['Security.HttpsDesc'], Mode=OneWay}">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE774;" /></tk:SettingsExpander.HeaderIcon>
+            <ToggleSwitch x:Name="HttpsToggle" IsOn="{x:Bind VM.UseHttps, Mode=OneWay}" Toggled="Https_Toggled" />
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard Header="{x:Bind Loc.S['Security.Fingerprint'], Mode=OneWay}">
+                <TextBlock Text="{x:Bind VM.HttpsFingerprint, Mode=OneWay}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" MaxWidth="420"
+                           IsTextSelectionEnabled="True" AutomationProperties.AutomationId="HttpsFingerprint" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+
+          <TextBlock Text="{x:Bind Loc.S['Security.Devices'], Mode=OneWay}" Style="{StaticResource SectionHeader}" />
+          <TextBlock Text="{x:Bind Loc.S['Security.DevicesDesc'], Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="1,0,0,8" />
+          <TextBlock Text="{x:Bind Loc.S['Security.NoDevices'], Mode=OneWay}" Visibility="{x:Bind local:Conv.VisNot(VM.Home.HasPaired), Mode=OneWay}" Margin="1,0,0,8" />
+          <ItemsControl ItemsSource="{x:Bind VM.Home.Devices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DeviceItemViewModel">
+                <tk:SettingsCard Header="{x:Bind Name, Mode=OneWay}" Description="{x:Bind Dates, Mode=OneWay}" Margin="0,0,0,4">
+                  <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8EA;" /></tk:SettingsCard.HeaderIcon>
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <ToggleSwitch IsOn="{x:Bind QuickSaveAllowed, Mode=OneWay}" Tag="{x:Bind Id}" Toggled="QuickSaveTrust_Toggled"
+                                  OnContent="{x:Bind local:Conv.Loc.S['Security.QuickSaveAllowed'], Mode=OneWay}"
+                                  OffContent="{x:Bind local:Conv.Loc.S['Security.QuickSaveAsk'], Mode=OneWay}" />
+                    <Button Content="{x:Bind local:Conv.Loc.S['Security.Disconnect'], Mode=OneWay}" Tag="{x:Bind Id}" Click="Disconnect_Click" />
+                  </StackPanel>
+                </tk:SettingsCard>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="{x:Bind Loc.S['Security.DisconnectAll'], Mode=OneWay}" Click="DisconnectAll_Click" Margin="0,8,0,0"
+                  Visibility="{x:Bind VM.Home.HasPaired, Mode=OneWay}" />
+        </StackPanel>
+
+        <!-- ===================== F. Startup ===================== -->
+        <StackPanel x:Name="StartupPanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.Startup'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Startup.Login'], Mode=OneWay}" Description="{x:Bind Loc.S['Startup.LoginDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7E8;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.LaunchAtLogin, Mode=TwoWay}" AutomationProperties.AutomationId="LaunchAtLoginToggle" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Startup.Minimized'], Mode=OneWay}" Description="{x:Bind Loc.S['Startup.MinimizedDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE921;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.StartMinimized, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Startup.AutoServer'], Mode=OneWay}" Description="{x:Bind Loc.S['Startup.AutoServerDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE968;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.AutoStartServer, Mode=TwoWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Startup.AutoPairing'], Mode=OneWay}" Description="{x:Bind Loc.S['Startup.AutoPairingDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8D7;" /></tk:SettingsCard.HeaderIcon>
+            <ToggleSwitch IsOn="{x:Bind VM.AutoEnablePairing, Mode=TwoWay}" />
+          </tk:SettingsCard>
+        </StackPanel>
+
+        <!-- ===================== G. About ===================== -->
+        <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind Loc.S['Cat.About'], Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12" />
+          <Border Style="{StaticResource CardStyle}" Margin="0,0,0,4">
+            <Grid ColumnSpacing="20">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+              <Image Source="ms-appx:///Assets/Logo.png" Width="64" Height="64" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="AirBridge" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock Text="{x:Bind Loc.S['About.Tagline'], Mode=OneWay}" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" IsTextSelectionEnabled="True">
+                  <Run Text="{x:Bind Loc.S['About.Version'], Mode=OneWay}" /> <Run Text="{x:Bind VM.AppVersion}" />  ·  <Run Text="{x:Bind Loc.S['About.Build'], Mode=OneWay}" /> <Run Text="{x:Bind VM.AppBuild}" />  ·  <Run Text="{x:Bind Loc.S['About.Developer'], Mode=OneWay}" /> <Run Text="{x:Bind VM.Developer}" />
+                </TextBlock>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <tk:SettingsExpander Header="{x:Bind Loc.S['About.Technical'], Mode=OneWay}" Description="{x:Bind VM.RuntimeInfo}">
+            <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE950;" /></tk:SettingsExpander.HeaderIcon>
+            <tk:SettingsExpander.Items>
+              <tk:SettingsCard Header="{x:Bind Loc.S['About.ServerInfo'], Mode=OneWay}" Description="{x:Bind VM.ServerInfo, Mode=OneWay}" />
+              <tk:SettingsCard Header="{x:Bind Loc.S['About.DeviceInfo'], Mode=OneWay}" Description="{x:Bind VM.MachineInfo}" />
+              <tk:SettingsCard Header="{x:Bind Loc.S['About.Os'], Mode=OneWay}" Description="{x:Bind VM.OsInfo}" />
+              <tk:SettingsCard Header="{x:Bind Loc.S['About.Tech'], Mode=OneWay}" Description="{x:Bind Loc.S['About.TechList'], Mode=OneWay}" />
+              <tk:SettingsCard Header="{x:Bind Loc.S['About.DataFolder'], Mode=OneWay}" Description="{x:Bind VM.DataFolder}">
+                <Button Content="{x:Bind Loc.S['Files.Open'], Mode=OneWay}" Command="{x:Bind VM.OpenDataFolderCommand}" />
+              </tk:SettingsCard>
+            </tk:SettingsExpander.Items>
+          </tk:SettingsExpander>
+
+          <tk:SettingsCard Header="{x:Bind Loc.S['About.Creator'], Mode=OneWay}" Description="{x:Bind Loc.S['About.CreatorDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE77B;" /></tk:SettingsCard.HeaderIcon>
+            <HyperlinkButton Content="{x:Bind VM.CreatorWebsiteText}" Command="{x:Bind VM.OpenCreatorWebsiteCommand}" AutomationProperties.AutomationId="CreatorLink" />
+          </tk:SettingsCard>
+
+          <TextBlock Text="{x:Bind Loc.S['About.Documents'], Mode=OneWay}" Style="{StaticResource SectionHeader}" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Legal.about'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE946;" /></tk:SettingsCard.HeaderIcon>
+            <Button Content="{x:Bind Loc.S['Support.Open'], Mode=OneWay}" Click="Legal_Click" Tag="about" MinWidth="96"
+                    AutomationProperties.AutomationId="AboutDocLink" AutomationProperties.Name="{x:Bind Loc.S['Legal.about'], Mode=OneWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Legal.privacy'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE1F6;" /></tk:SettingsCard.HeaderIcon>
+            <Button Content="{x:Bind Loc.S['Support.Open'], Mode=OneWay}" Click="Legal_Click" Tag="privacy" MinWidth="96"
+                    AutomationProperties.AutomationId="PrivacyLink" AutomationProperties.Name="{x:Bind Loc.S['Legal.privacy'], Mode=OneWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Legal.terms'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A5;" /></tk:SettingsCard.HeaderIcon>
+            <Button Content="{x:Bind Loc.S['Support.Open'], Mode=OneWay}" Click="Legal_Click" Tag="terms" MinWidth="96"
+                    AutomationProperties.AutomationId="TermsLink" AutomationProperties.Name="{x:Bind Loc.S['Legal.terms'], Mode=OneWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Legal.cookies'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7B8;" /></tk:SettingsCard.HeaderIcon>
+            <Button Content="{x:Bind Loc.S['Support.Open'], Mode=OneWay}" Click="Legal_Click" Tag="cookies" MinWidth="96"
+                    AutomationProperties.AutomationId="CookiesLink" AutomationProperties.Name="{x:Bind Loc.S['Legal.cookies'], Mode=OneWay}" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Legal.licenses'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8F1;" /></tk:SettingsCard.HeaderIcon>
+            <Button Content="{x:Bind Loc.S['Support.Open'], Mode=OneWay}" Click="Legal_Click" Tag="licenses" MinWidth="96"
+                    AutomationProperties.AutomationId="LicensesLink" AutomationProperties.Name="{x:Bind Loc.S['Legal.licenses'], Mode=OneWay}" />
+          </tk:SettingsCard>
+
+          <TextBlock Text="{x:Bind Loc.S['Support.Title'], Mode=OneWay}" Style="{StaticResource SectionHeader}" />
+          <tk:SettingsCard Header="{x:Bind Loc.S['Support.Email'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.EmailDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE715;" /></tk:SettingsCard.HeaderIcon>
+            <TextBox Text="{x:Bind VM.SupportEmail, Mode=TwoWay}" MinWidth="260" PlaceholderText="name@example.com" InputScope="EmailSmtpAddress" />
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Support.Website'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.WebsiteDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE774;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBox Text="{x:Bind VM.ProjectWebsite, Mode=TwoWay}" MinWidth="260" PlaceholderText="https://" InputScope="Url" />
+              <Button Content="{x:Bind Loc.S['Support.Open'], Mode=OneWay}" Command="{x:Bind VM.OpenWebsiteCommand}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Support.Contact'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.ContactDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xED15;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Bind Loc.S['Support.Feedback'], Mode=OneWay}" Command="{x:Bind VM.SendFeedbackCommand}" />
+              <Button Content="{x:Bind Loc.S['Support.Bug'], Mode=OneWay}" Command="{x:Bind VM.ReportBugCommand}" />
+              <Button Content="{x:Bind Loc.S['Support.Feature'], Mode=OneWay}" Command="{x:Bind VM.SuggestFeatureCommand}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Support.Diagnostics'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.DiagnosticsDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xEBE8;" /></tk:SettingsCard.HeaderIcon>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Bind Loc.S['Support.CopyDiagnostics'], Mode=OneWay}" Command="{x:Bind VM.CopyDiagnosticsCommand}" />
+              <Button Content="{x:Bind Loc.S['Support.OpenLogs'], Mode=OneWay}" Command="{x:Bind VM.OpenLogsCommand}" />
+              <Button Content="{x:Bind Loc.S['Support.DeleteLogs'], Mode=OneWay}" Click="DeleteLogs_Click" AutomationProperties.AutomationId="DeleteLogsButton"
+                      ToolTipService.ToolTip="{x:Bind VM.LogsSizeText, Mode=OneWay}" />
+            </StackPanel>
+          </tk:SettingsCard>
+          <tk:SettingsCard Header="{x:Bind Loc.S['Support.Updates'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.UpdatesDesc'], Mode=OneWay}">
+            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE895;" /></tk:SettingsCard.HeaderIcon>
+            <Button Content="{x:Bind Loc.S['Support.Check'], Mode=OneWay}" Command="{x:Bind VM.CheckForUpdatesCommand}" AutomationProperties.AutomationId="CheckUpdatesButton" />
+          </tk:SettingsCard>
+          <InfoBar IsOpen="{x:Bind local:Conv.HasText(VM.SupportMessage), Mode=OneWay}" Visibility="{x:Bind local:Conv.VisStr(VM.SupportMessage), Mode=OneWay}" Message="{x:Bind VM.SupportMessage, Mode=OneWay}" Severity="Informational"
+                   IsClosable="True" Margin="0,8,0,0" AutomationProperties.AutomationId="SupportMessage" />
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</Page>

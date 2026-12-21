@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: AirBridge.Mobile/package-lock.json
+      - name: Phone app – install, type-check, test, build
+        working-directory: AirBridge.Mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc -b --noEmit
+          npm test
+          npm run build
+      - name: Server and security tests
+        run: dotnet test --project AirBridge.Tests -c Release
+      - name: Windows app build
+        run: dotnet build AirBridge.Desktop -c Release -p:Platform=x64
+      - name: Vulnerable packages (.NET)
+        shell: pwsh
+        run: |
+          $out = dotnet list AirBridge.slnx package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Output $out
+          if ($out -match "has the following vulnerable packages") { throw "Vulnerable NuGet packages found" }
+      - name: Vulnerable packages (npm, production)
+        working-directory: AirBridge.Mobile
+        run: npm audit --omit=dev --audit-level=moderate
+
+  unix-host:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build terminal app
+        run: dotnet build AirBridge.Host -c Release
+      - name: Smoke test (starts, serves health, stops)
+        run: |
+          dir="$(mktemp -d)"
+          dotnet run --project AirBridge.Host -c Release --no-build -- --port 18765 --data-dir "$dir" --no-qr < /dev/null > host.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18765/api/health 2>/dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          kill $pid || true
+          cat host.log
+          [ "${ok:-0}" = 1 ]

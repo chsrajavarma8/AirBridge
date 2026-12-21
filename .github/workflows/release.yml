@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: dotnet test --project AirBridge.Tests -c Release
+      - name: Installer, portable zip and checksums
+        shell: pwsh
+        env:
+          # Optional: add these repository secrets to sign the release (see SECURITY.md).
+          SIGN_PFX_BASE64: ${{ secrets.AIRBRIDGE_SIGN_PFX_BASE64 }}
+          AIRBRIDGE_SIGN_PASSWORD: ${{ secrets.AIRBRIDGE_SIGN_PASSWORD }}
+        run: |
+          if ($env:SIGN_PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP "sign.pfx"
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
+            $env:AIRBRIDGE_SIGN_PFX = $pfx
+          }
+          ./Installer/build-installer.ps1
+          if ($env:AIRBRIDGE_SIGN_PFX) { Remove-Item $env:AIRBRIDGE_SIGN_PFX -Force }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Installer/Output/AirBridge-Setup.exe
+            Installer/Output/AirBridge-*-win-x64-portable.zip
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          packaging/package-unix.sh osx-arm64 out
+          packaging/package-unix.sh osx-x64 out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: out/*
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          packaging/package-unix.sh linux-x64 out
+          packaging/package-unix.sh linux-arm64 out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: out/*
+
+  publish:
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > checksums.txt && cat checksums.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --title "AirBridge ${GITHUB_REF_NAME#v}" \
+            --notes "Downloads for Windows, macOS and Ubuntu. Verify a download with checksums.txt (SHA-256). See the README for install steps." \
+          || gh release upload "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber

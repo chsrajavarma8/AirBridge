@@ -1,0 +1,39 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Security problem? Please don't file it here; see SECURITY.md."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AirBridge version
+      placeholder: "1.0.0 (Settings › About)"
+    validations:
+      required: true
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Computer
+      options: [Windows 11, Windows 10, macOS, Ubuntu, Other Linux]
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and browser
+      placeholder: "iPhone 15, iOS 18, Safari"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines (optional)
+      description: Logs never contain file contents or keys, but please check them before pasting.
+      render: text
