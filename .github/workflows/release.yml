@@ -3,12 +3,20 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Builds only the macOS packages again for an existing release (for example after a macOS
+  # runner shortage or a packaging fix) and adds them to that release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v1.0.0
+        required: true
 
 permissions:
   contents: write
 
 jobs:
   windows:
+    if: github.event_name == 'push'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +50,7 @@ jobs:
             Installer/Output/AirBridge-*-win-x64-portable.zip
 
   linux:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -82,7 +91,10 @@ jobs:
   # never holds back the Windows and Ubuntu downloads. Re-run this job if it was cancelled.
   macos:
     needs: publish
+    if: always() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: macos-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -100,7 +112,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd out
-          gh release download "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" -p checksums.txt -O existing.txt
+          gh release download "$TAG" --repo "${GITHUB_REPOSITORY}" -p checksums.txt -O existing.txt
           shasum -a 256 AirBridge-* > mac.txt
           cat mac.txt existing.txt | awk '!seen[$2]++' | sort -k2 > checksums.txt
-          gh release upload "${GITHUB_REF_NAME}" AirBridge-* checksums.txt --repo "${GITHUB_REPOSITORY}" --clobber
+          gh release upload "$TAG" AirBridge-* checksums.txt --repo "${GITHUB_REPOSITORY}" --clobber

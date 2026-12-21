@@ -15,6 +15,7 @@ rid="${1:?usage: package-unix.sh <rid> [output-dir]}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="${2:-$root/artifacts/release}"
 mkdir -p "$out"
+out="$(cd "$out" && pwd)"   # absolute: the zip step runs from another directory
 version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$root/Directory.Build.props" | head -1)"
 
 if [ ! -f "$root/AirBridge.Mobile/dist/index.html" ]; then
