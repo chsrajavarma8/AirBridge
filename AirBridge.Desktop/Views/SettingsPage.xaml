@@ -421,7 +421,7 @@
           <TextBlock Text="{x:Bind Loc.S['Support.Title'], Mode=OneWay}" Style="{StaticResource SectionHeader}" />
           <tk:SettingsCard Header="{x:Bind Loc.S['Support.Email'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.EmailDesc'], Mode=OneWay}">
             <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE715;" /></tk:SettingsCard.HeaderIcon>
-            <TextBox Text="{x:Bind VM.SupportEmail, Mode=TwoWay}" MinWidth="260" PlaceholderText="name@example.com" InputScope="EmailSmtpAddress" />
+            <TextBlock Text="{x:Bind VM.SupportEmail}" IsTextSelectionEnabled="True" VerticalAlignment="Center" AutomationProperties.AutomationId="SupportEmailText" />
           </tk:SettingsCard>
           <tk:SettingsCard Header="{x:Bind Loc.S['Support.Website'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.WebsiteDesc'], Mode=OneWay}">
             <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE774;" /></tk:SettingsCard.HeaderIcon>

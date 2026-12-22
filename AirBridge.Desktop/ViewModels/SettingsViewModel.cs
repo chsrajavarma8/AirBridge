@@ -431,11 +431,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string MachineInfo => $"{Environment.MachineName} · {Environment.ProcessorCount} CPU · {Environment.UserName}";
     public string DataFolder => SettingsService.DataDir;
 
-    public string SupportEmail
-    {
-        get => V.SupportEmail ?? "";
-        set => Set(s => s.SupportEmail = string.IsNullOrWhiteSpace(value) ? null : value.Trim(), () => OnPropertyChanged(nameof(HasSupportEmail)));
-    }
+    /// <summary>Fixed: feedback and bug reports always go to the developer.</summary>
+    public string SupportEmail => AppSettings.SupportEmail;
 
     public string ProjectWebsite
     {
@@ -443,7 +440,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s.ProjectWebsite = string.IsNullOrWhiteSpace(value) ? null : value.Trim(), () => OnPropertyChanged(nameof(HasWebsite)));
     }
 
-    public bool HasSupportEmail => V.SupportEmail is { } e && e.Contains('@') && !e.Any(char.IsWhiteSpace);
     public bool HasWebsite => Uri.TryCreate(V.ProjectWebsite, UriKind.Absolute, out var u) && u.Scheme is "https" or "http";
 
     [ObservableProperty] public partial string? SupportMessage { get; private set; }
@@ -464,13 +460,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     void Mail(string subjectKey, bool includeDiagnostics)
     {
-        if (!HasSupportEmail)
-        {
-            SupportMessage = Loc["Support.NoEmail"];
-            return;
-        }
         var body = includeDiagnostics ? "\n\n---\n" + DiagnosticReport() : "";
-        Shell.OpenUri($"mailto:{V.SupportEmail}?subject={Uri.EscapeDataString("AirBridge: " + Loc[subjectKey])}&body={Uri.EscapeDataString(body)}");
+        Shell.OpenUri($"mailto:{AppSettings.SupportEmail}?subject={Uri.EscapeDataString("AirBridge: " + Loc[subjectKey])}&body={Uri.EscapeDataString(body)}");
     }
 
     [RelayCommand] void SendFeedback() => Mail("Support.Feedback", false);

@@ -671,6 +671,29 @@ public sealed class MainWindow : Window
         await ShowSettings();
     }
 
+    const string SupportEmail = "satyanarayanarajavarma@gmail.com";
+
+    /// <summary>Opens the email app with a new message to the developer (the address is fixed).</summary>
+    void Mail(string subject)
+    {
+        var body = subject == "Bug report"
+            ? $"\n\n---\nAirBridge {_e.Config.AppVersion} on {System.Runtime.InteropServices.RuntimeInformation.OSDescription} ({System.Runtime.InteropServices.RuntimeInformation.OSArchitecture})"
+            : "";
+        OpenUrl($"mailto:{SupportEmail}?subject={Uri.EscapeDataString("AirBridge: " + subject)}&body={Uri.EscapeDataString(body)}");
+    }
+
+    static void OpenUrl(string url)
+    {
+        try
+        {
+            var psi = OperatingSystem.IsWindows()
+                ? new ProcessStartInfo(url) { UseShellExecute = true }
+                : new ProcessStartInfo(OperatingSystem.IsMacOS() ? "open" : "xdg-open") { ArgumentList = { url }, UseShellExecute = false };
+            Process.Start(psi)?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception) { /* no email app or opener available */ }
+    }
+
     static void OpenFolder(string dir)
     {
         Directory.CreateDirectory(dir);
@@ -700,7 +723,10 @@ public sealed class MainWindow : Window
                     T($"Version {_e.Config.AppVersion}", 13, opacity: 0.8),
                     T("Secure file sharing between your phone and computer over your own Wi-Fi. No cloud, no account, no tracking."),
                     T("Developed by Chekuri Satyanarayana Raja Varma"),
-                    new SelectableTextBlock { Text = "Support: satyanarayanarajavarma@gmail.com\nWebsite: rajavarma.site\nSource code: github.com/chsrajavarma8/AirBridge", FontSize = 13 }),
+                    new SelectableTextBlock { Text = $"Support: {SupportEmail}\nWebsite: rajavarma.site\nSource code: github.com/chsrajavarma8/AirBridge", FontSize = 13 }),
+                T("Support", 16, FontWeight.SemiBold),
+                Card(T("Opens your email app with a new message to satyanarayanarajavarma@gmail.com. Nothing is sent automatically.", 13, opacity: 0.8),
+                     Row(Btn("Send feedback", () => Mail("Feedback")), Btn("Report a bug", () => Mail("Bug report")), Btn("Suggest a feature", () => Mail("Feature suggestion")))),
                 T("Legal", 16, FontWeight.SemiBold),
                 Card(Row(Doc("Privacy Policy", "privacy.md"), Doc("Terms and Conditions", "terms.md"), Doc("Cookie Policy", "cookies.md")),
                      Row(Doc("Open-source licenses", "licenses.md"), Doc("About AirBridge", "about.md"))),

@@ -10,6 +10,7 @@ All notable changes to AirBridge are listed here. Versions follow [Semantic Vers
 
 ### Removed
 - The "Check for updates" button in Settings › About. New versions are on the GitHub Releases page.
+- The support email can no longer be edited: Send feedback, Report a bug and Suggest a feature always open a new email to satyanarayanarajavarma@gmail.com. The macOS and Ubuntu app has the same three buttons.
 
 ## [1.1.0] – 2026-12-22
 

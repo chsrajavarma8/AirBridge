@@ -59,10 +59,10 @@ public sealed class AppSettings
     public bool AutoStartServer { get; set; } = true;
     public bool AutoEnablePairing { get; set; } = true;
 
-    // G. Support (pre-filled with the creator's contact details; can be changed in Settings → About)
-    public const string DefaultSupportEmail = "satyanarayanarajavarma@gmail.com";
+    // G. Support. The support email is fixed (not a setting, so it can't be changed or overridden by a
+    // saved file); the project website is pre-filled and can be changed in Settings → About.
+    public const string SupportEmail = "satyanarayanarajavarma@gmail.com";
     public const string CreatorWebsite = "https://rajavarma.site";
-    public string? SupportEmail { get; set; } = DefaultSupportEmail;
     public string? ProjectWebsite { get; set; } = CreatorWebsite;
 
     // Internal

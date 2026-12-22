@@ -61,8 +61,7 @@ public sealed class SettingsService : IServerConfig
                 if (json is null) throw new InvalidDataException("Settings could not be decrypted for this user");
                 var loaded = JsonSerializer.Deserialize<AppSettings>(json, Options) ?? new AppSettings();
                 if (!PlatformDataProtection.IsProtected(raw)) _saveSoon = true;
-                // Settings saved by earlier builds had no support details: fill in the defaults.
-                if (string.IsNullOrWhiteSpace(loaded.SupportEmail)) loaded.SupportEmail = AppSettings.DefaultSupportEmail;
+                // Settings saved by earlier builds had no project website: fill in the default.
                 if (string.IsNullOrWhiteSpace(loaded.ProjectWebsite)) loaded.ProjectWebsite = AppSettings.CreatorWebsite;
                 return loaded;
             }
