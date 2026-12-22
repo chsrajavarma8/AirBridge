@@ -399,7 +399,8 @@ public sealed class AccessTests
             // The server answered 413 and closed the connection while the client was still sending
             // (Linux reports this to the sender as a broken pipe). The body was refused either way.
         }
-        Assert.True((await h.Http.GetAsync("/api/health")).IsSuccessStatusCode);
+        using var fresh = new HttpClient { BaseAddress = h.Http.BaseAddress }; // the refused connection is closed; check on a new one
+        Assert.True((await fresh.GetAsync("/api/health")).IsSuccessStatusCode);
     }
 
     [Fact]
