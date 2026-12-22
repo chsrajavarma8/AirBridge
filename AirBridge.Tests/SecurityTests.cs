@@ -389,8 +389,17 @@ public sealed class AccessTests
     {
         await using var h = await Harness.StartAsync();
         var (token, _) = await h.PairAsync();
-        var (st, _) = await h.ApiAsync(HttpMethod.Post, "/api/transfers/offer", token, new { pad = new string('a', 2 * 1024 * 1024) });
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, st);
+        try
+        {
+            var (st, _) = await h.ApiAsync(HttpMethod.Post, "/api/transfers/offer", token, new { pad = new string('a', 2 * 1024 * 1024) });
+            Assert.Equal(HttpStatusCode.RequestEntityTooLarge, st);
+        }
+        catch (HttpRequestException e) when (e.InnerException is IOException)
+        {
+            // The server answered 413 and closed the connection while the client was still sending
+            // (Linux reports this to the sender as a broken pipe). The body was refused either way.
+        }
+        Assert.True((await h.Http.GetAsync("/api/health")).IsSuccessStatusCode);
     }
 
     [Fact]
@@ -450,7 +459,12 @@ public sealed class UnitTests
     {
         Assert.Equal(Path.Combine("a", "b"), FileNames.SanitizeRelativeDir("../../a/./b/file.txt"));
         Assert.Null(FileNames.SanitizeRelativeDir("file.txt"));
-        Assert.Throws<InvalidOperationException>(() => FileNames.SafeJoin(@"C:\base", @"..\x"));
+        var root = Path.Combine(Path.GetTempPath(), "base");
+        Assert.Throws<InvalidOperationException>(() => FileNames.SafeJoin(root, "../x"));
+        Assert.Throws<InvalidOperationException>(() => FileNames.SafeJoin(root, Path.Combine("..", "x")));
+        if (OperatingSystem.IsWindows()) Assert.Throws<InvalidOperationException>(() => FileNames.SafeJoin(@"C:\base", @"..\x"));
+        // Elsewhere "\" is an ordinary character, not a separator; names from phones never contain one anyway.
+        else Assert.Equal(Path.Combine(root, "..\\x"), FileNames.SafeJoin(root, "..\\x"));
     }
 
     [Theory]
