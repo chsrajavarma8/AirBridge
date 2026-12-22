@@ -7,11 +7,11 @@
 
    > _Screenshot placeholder: SmartScreen dialog with "More info" highlighted._
 
-3. Choose **Install for me only** (no administrator rights needed) or **Install for all users**.
+3. Windows asks for administrator permission: click **Yes**. AirBridge is installed for all users of the PC, in Program Files. (If an older AirBridge was installed only for your account, Setup removes it first and keeps your settings and paired devices.)
 4. Pick the options you want:
    - **Create a desktop shortcut**
    - **Start AirBridge when I sign in to Windows**
-   - **Allow AirBridge through Windows Firewall** (only for all-users installs; private networks and your local subnet only)
+   - **Allow AirBridge through Windows Firewall** (on by default; private networks and your local network only, never Public)
 
    > _Screenshot placeholder: installer "Select Additional Tasks" page._
 
@@ -42,7 +42,7 @@
 **Using the .deb package (recommended):**
 
 ```
-sudo apt install ./airbridge_1.1.0_amd64.deb
+sudo apt install ./airbridge_1.1.1_amd64.deb
 ```
 
 Then open **AirBridge** from the applications menu. For the terminal version, run `airbridge`.
@@ -50,7 +50,7 @@ Then open **AirBridge** from the applications menu. For the terminal version, ru
 **Using the .tar.gz:**
 
 ```
-tar -xzf AirBridge-1.1.0-linux-x64.tar.gz
+tar -xzf AirBridge-1.1.1-linux-x64.tar.gz
 ./AirBridge/AirBridge                 # the app
 ./AirBridge/airbridge-terminal        # or the terminal version
 ```

@@ -2,7 +2,7 @@
 ; Produces Installer\Output\AirBridge-Setup.exe
 
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.1.1"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"
@@ -11,6 +11,7 @@
 #define AppExe "AirBridge.exe"
 #define AppPublisher "Chekuri Satyanarayana Raja Varma"
 #define AppUrl "https://github.com/chsrajavarma8/AirBridge"
+#define AppGuid "{5E0B7C64-3A51-4C2E-9C1B-8A2D4F7E1B90}"
 
 [Setup]
 AppId={{5E0B7C64-3A51-4C2E-9C1B-8A2D4F7E1B90}
@@ -32,9 +33,13 @@ LicenseFile=..\LICENSE
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
-; Per-user install by default (no administrator rights needed); the user may choose "all users" instead.
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+; Always installed for all users (Program Files), which needs administrator rights once. That is also
+; what lets Setup add the firewall rule (private networks and the local subnet only) and remove it on uninstall.
+; An older per-user copy ("install for me only") is removed first; see RemovePerUserCopy.
+PrivilegesRequired=admin
+; Setup deliberately reads the per-user Installed-apps entry of an old copy and writes the optional startup
+; entry in HKCU (for the account that runs Setup, which is who launches AirBridge).
+UsedUserAreasWarning=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -62,7 +67,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 Name: "startup"; Description: "Start AirBridge when I sign in to Windows"; GroupDescription: "Startup:"; Flags: unchecked
-Name: "firewall"; Description: "Allow AirBridge through Windows Firewall (private networks and your local subnet only)"; GroupDescription: "Network:"; Check: IsAdminInstallMode
+Name: "firewall"; Description: "Allow AirBridge through Windows Firewall (private networks and your local subnet only)"; GroupDescription: "Network:"
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -108,9 +113,39 @@ begin
   end;
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+{ Earlier versions could be installed "for me only" (in the user's profile). Setup now always installs for
+  all users, so a per-user copy is uninstalled quietly first: one AirBridge, one Installed apps entry.
+  Settings and paired devices live in the user's own data folder and are kept (a quiet uninstall never
+  deletes them). The old uninstaller also removes its startup entry and its firewall rule. }
+function RemovePerUserCopy(): String;
+var
+  Key, Uninstaller, Dir: String;
+  Code: Integer;
 begin
   Result := '';
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGuid}_is1';
+  if not RegQueryStringValue(HKCU, Key, 'UninstallString', Uninstaller) then Exit;
+  Uninstaller := RemoveQuotes(Uninstaller);
+  RegQueryStringValue(HKCU, Key, 'InstallLocation', Dir);
+  Log('Removing the per-user copy: ' + Uninstaller);
+  ExitRunningAirBridge(AddBackslash(Dir) + '{#AppExe}');
+  if FileExists(Uninstaller) then
+    Exec(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  { The uninstaller finishes in a helper process; wait until its entry is gone. }
+  Code := 0;
+  while RegKeyExists(HKCU, Key) and (Code < 60) do
+  begin
+    Sleep(500);
+    Code := Code + 1;
+  end;
+  if RegKeyExists(HKCU, Key) then
+    Result := 'An earlier AirBridge installed only for your account could not be removed. Uninstall it from Settings > Apps, then run Setup again.';
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := RemovePerUserCopy();
+  if Result <> '' then Exit;
   ExitRunningAirBridge(ExpandConstant('{app}\{#AppExe}'));
   if AirBridgeRunning() then
     Result := 'AirBridge is still running. Exit it from its notification-area icon and run Setup again.';

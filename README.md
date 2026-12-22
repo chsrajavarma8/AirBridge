@@ -55,6 +55,8 @@ From the **[latest release](https://github.com/chsrajavarma8/AirBridge/releases/
 
 Check your download against **`checksums.txt`** (SHA-256) on the release page.
 
+On Windows, Setup installs AirBridge for all users and asks for administrator permission once. That lets it add a firewall rule allowing AirBridge only on private networks and from your local network.
+
 The builds are not code-signed yet. On Windows, SmartScreen may say "Windows protected your PC": choose **More info → Run anyway** after checking the checksum. On macOS, drag **AirBridge.app** to Applications, then right-click it and choose **Open** the first time.
 
 ## How to use

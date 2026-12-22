@@ -34,7 +34,7 @@ netsh advfirewall firewall add rule name="AirBridge" dir=in action=allow protoco
 netsh advfirewall firewall delete rule name="AirBridge"
 ```
 
-(For a per-user install the program is in `%LOCALAPPDATA%\Programs\AirBridge\AirBridge.exe`.)
+(Versions before 1.1.1 could be installed for one account only, in `%LOCALAPPDATA%\Programs\AirBridge\AirBridge.exe`. Setup 1.1.1 and later replaces such a copy with one in Program Files.)
 
 ## macOS
 
