@@ -490,19 +490,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    void CheckForUpdates()
-    {
-        // AirBridge has no built-in update server. If the owner configured a project website, open it
-        // so the latest release can be checked there; otherwise say so honestly.
-        if (HasWebsite)
-        {
-            Shell.OpenUri(V.ProjectWebsite!);
-            SupportMessage = Loc.F("Support.UpdatesWebsite", AppVersion);
-        }
-        else SupportMessage = Loc.F("Support.UpdatesNone", AppVersion);
-    }
-
-    [RelayCommand]
     void CopyDiagnostics()
     {
         var dp = new Windows.ApplicationModel.DataTransfer.DataPackage();

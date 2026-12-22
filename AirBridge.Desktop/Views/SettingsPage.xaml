@@ -447,10 +447,6 @@
                       ToolTipService.ToolTip="{x:Bind VM.LogsSizeText, Mode=OneWay}" />
             </StackPanel>
           </tk:SettingsCard>
-          <tk:SettingsCard Header="{x:Bind Loc.S['Support.Updates'], Mode=OneWay}" Description="{x:Bind Loc.S['Support.UpdatesDesc'], Mode=OneWay}">
-            <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE895;" /></tk:SettingsCard.HeaderIcon>
-            <Button Content="{x:Bind Loc.S['Support.Check'], Mode=OneWay}" Command="{x:Bind VM.CheckForUpdatesCommand}" AutomationProperties.AutomationId="CheckUpdatesButton" />
-          </tk:SettingsCard>
           <InfoBar IsOpen="{x:Bind local:Conv.HasText(VM.SupportMessage), Mode=OneWay}" Visibility="{x:Bind local:Conv.VisStr(VM.SupportMessage), Mode=OneWay}" Message="{x:Bind VM.SupportMessage, Mode=OneWay}" Severity="Informational"
                    IsClosable="True" Margin="0,8,0,0" AutomationProperties.AutomationId="SupportMessage" />
         </StackPanel>

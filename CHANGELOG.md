@@ -8,6 +8,9 @@ All notable changes to AirBridge are listed here. Versions follow [Semantic Vers
 - Windows: Setup always installs AirBridge for all users (in Program Files). It asks for administrator permission once, and always adds the firewall rule that allows AirBridge only on private networks and only from your local network. The "install for me only" choice is gone.
 - An earlier "for me only" copy is removed automatically during Setup, so only one AirBridge remains. Your settings and paired devices are kept.
 
+### Removed
+- The "Check for updates" button in Settings › About. New versions are on the GitHub Releases page.
+
 ## [1.1.0] – 2026-12-22
 
 ### Added
