@@ -100,6 +100,10 @@ public sealed class PhoneClient
         req.Headers.Add("X-AB-Nonce", nonce);
         req.Headers.Add("X-AB-Sig", E2E.RequestSignature(AuthKey, m.Method, url, nonce, hash));
         if (body is { Length: > 0 }) req.Content = new ByteArrayContent(body) { Headers = { ContentType = new("application/json") } };
+        // Streamed uploads ask first ("Expect: 100-continue"): when the server refuses one (wrong offset,
+        // finished transfer) the body is never sent, so the connection is not cut mid-upload. Without it,
+        // Linux reports such a refusal to the sender as a broken pipe, which then also hits the next upload.
+        if (streaming) req.Headers.ExpectContinue = true;
         return req;
     }
 
