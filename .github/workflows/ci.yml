@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -52,6 +56,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Server and security tests
+        run: dotnet test --project AirBridge.Tests -c Release
       - name: Build terminal app
         run: dotnet build AirBridge.Host -c Release
       - name: Smoke test (starts, serves health, stops)
@@ -65,4 +71,36 @@ jobs:
           done
           kill $pid || true
           cat host.log
+          [ "${ok:-0}" = 1 ]
+      - name: Build desktop app
+        run: dotnet build AirBridge.Gui -c Release
+      - name: Desktop app opens its window and starts sharing
+        run: |
+          dir="$(mktemp -d)"
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get install -y xvfb > /dev/null
+            launch="xvfb-run -a dotnet run --project AirBridge.Gui -c Release --no-build -- --data-dir $dir"
+          else
+            launch="dotnet run --project AirBridge.Gui -c Release --no-build -- --data-dir $dir"
+          fi
+          $launch > gui.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8765/api/health 2>/dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          kill $pid || true
+          cat gui.log
+          [ "${ok:-0}" = 1 ]
+      - name: Desktop app in terminal mode
+        run: |
+          dir="$(mktemp -d)"
+          dotnet run --project AirBridge.Gui -c Release --no-build -- --terminal --port 18767 --data-dir "$dir" --no-qr < /dev/null > term.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18767/api/health 2>/dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          kill $pid || true
+          cat term.log
           [ "${ok:-0}" = 1 ]

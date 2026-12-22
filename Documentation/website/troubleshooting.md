@@ -12,9 +12,9 @@
 
 **VPN.** VPN apps on the computer or the phone can send traffic elsewhere or block the local network. AirBridge warns when it sees a VPN on the computer. Pause the VPN, or enable "allow local network access" in its settings.
 
-**Wrong address.** If the computer has several network connections, the QR code may show the wrong one. On Windows, choose the network in **Settings → Network**. The terminal app lists other addresses under the main one.
+**Wrong address.** If the computer has several network connections, the QR code may show the wrong one. On Windows, choose the network in **Settings → Network**. The terminal version lists other addresses under the main one.
 
-**Port in use.** If another program uses AirBridge's port, the Windows app picks the next free port automatically and updates the QR code. In the terminal app, start with another port: `airbridge --port 8766`.
+**Port in use.** If another program uses AirBridge's port, the Windows app picks the next free port automatically and updates the QR code. On macOS and Ubuntu, AirBridge also moves to the next free port; you can set a fixed port in **Settings → Network → Port**.
 
 ## The address changed
 

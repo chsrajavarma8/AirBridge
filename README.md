@@ -30,17 +30,17 @@ AirBridge runs on your computer and shows a QR code. Scan it with your iPhone, c
 - **Local only.** Accepts connections only from your local network; a Windows firewall rule limited to private networks and your subnet. Warnings for Public networks and VPNs.
 - **Private.** No account, no tracking, no analytics, nothing sent to the developer.
 - **Light and dark themes**, accent colours; English, Telugu and Hindi.
-- **Windows app**, plus a **terminal app for macOS and Ubuntu** with the same security.
+- **Windows app**, and a **desktop app for macOS and Ubuntu** with the same security (it also runs in a terminal, for servers or SSH).
 
 ## Screenshots
 
-> _Screenshot: Windows app home screen with the QR code_ — `docs/screenshots/windows-home.png`
->
-> _Screenshot: iPhone pairing screen showing the 6-digit code_ — `docs/screenshots/iphone-pair.png`
->
-> _Screenshot: iPhone sending files, with the Encrypted indicator_ — `docs/screenshots/iphone-send.png`
->
-> _Screenshot: Windows Settings › Security_ — `docs/screenshots/windows-security.png`
+| Windows app | Pairing on the iPhone |
+| --- | --- |
+| ![Windows app showing the QR code](docs/screenshots/windows-home.png) | ![iPhone showing the 6-digit pairing code](docs/screenshots/iphone-pair.png) |
+| **Same code on the computer** | **Paired and encrypted** |
+| ![Windows app showing the same pairing code](docs/screenshots/windows-pair.png) | ![iPhone ready to send, with the Encrypted indicator](docs/screenshots/iphone-send.png) |
+| **Settings › Security** | **macOS and Ubuntu app** |
+| ![Windows security settings](docs/screenshots/windows-security.png) | ![The macOS and Ubuntu app window](docs/screenshots/desktop-app-connect.png) |
 
 ## Download
 
@@ -55,13 +55,13 @@ From the **[latest release](https://github.com/chsrajavarma8/AirBridge/releases/
 
 Check your download against **`checksums.txt`** (SHA-256) on the release page.
 
-The builds are not code-signed yet. On Windows, SmartScreen may say "Windows protected your PC": choose **More info → Run anyway** after checking the checksum. On macOS, right-click the app and choose **Open** the first time.
+The builds are not code-signed yet. On Windows, SmartScreen may say "Windows protected your PC": choose **More info → Run anyway** after checking the checksum. On macOS, drag **AirBridge.app** to Applications, then right-click it and choose **Open** the first time.
 
 ## How to use
 
-1. Start AirBridge on your computer. (Windows: from the Start menu. macOS/Ubuntu: run `airbridge` in a terminal.)
+1. Start AirBridge on your computer: from the Start menu (Windows), Applications (macOS) or the app menu (Ubuntu). For a terminal-only version, run `airbridge` (Ubuntu) or `/Applications/AirBridge.app/Contents/MacOS/AirBridge --terminal` (macOS).
 2. Make sure your phone is on the **same Wi-Fi**. Scan the QR code, or type the address shown into Safari.
-3. Tap **Pair with laptop**. Check that **both screens show the same 6-digit code**, then confirm on both. (Terminal app: type `confirm 1`.)
+3. Tap **Pair with laptop**. Check that **both screens show the same 6-digit code**, then confirm on both. (Terminal version: type `confirm 1`.)
 4. Send files from either side. On the phone, tap **Accept**, then **Save** to keep a file.
 
 ### If the phone can't connect
@@ -96,7 +96,7 @@ powershell -ExecutionPolicy Bypass -File Installer\build-installer.ps1
 git clone https://github.com/chsrajavarma8/AirBridge.git
 cd AirBridge
 (cd AirBridge.Mobile && npm ci && npm run build)          # phone web app
-dotnet run --project AirBridge.Host                       # run the terminal app
+dotnet run --project AirBridge.Gui                        # run the app (add -- --terminal for the terminal version)
 packaging/package-unix.sh osx-arm64                       # or osx-x64 → artifacts/release (.zip, .dmg)
 ```
 
@@ -107,7 +107,7 @@ packaging/package-unix.sh osx-arm64                       # or osx-x64 → artif
 git clone https://github.com/chsrajavarma8/AirBridge.git
 cd AirBridge
 (cd AirBridge.Mobile && npm ci && npm run build)          # phone web app
-dotnet run --project AirBridge.Host                       # run the terminal app
+dotnet run --project AirBridge.Gui                        # run the app (add -- --terminal for the terminal version)
 packaging/package-unix.sh linux-x64                       # → artifacts/release (.tar.gz, .deb)
 ```
 
@@ -126,7 +126,8 @@ End-to-end tests (Windows; they drive the real app and an emulated iPhone): see 
 | --- | --- |
 | `AirBridge.Server` | The local server, pairing, encryption and transfers (shared by all apps) |
 | `AirBridge.Desktop` | Windows app |
-| `AirBridge.Host` | Terminal app for macOS, Linux and Windows |
+| `AirBridge.Gui` | Desktop app for macOS and Linux (also runs on Windows, and in a terminal with `--terminal`) |
+| `AirBridge.Host` | Terminal-only build of the same app |
 | `AirBridge.Mobile` | Phone web app |
 | `AirBridge.Tests` | Automated tests |
 | `Installer`, `packaging` | Windows installer and macOS/Linux packages |

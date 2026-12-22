@@ -1,8 +1,8 @@
-# AirBridge 1.0 – Security Report
+# AirBridge 1.1 – Security Report
 
-**Date:** 21 December 2026 · **Scope:** the computer app (Windows; terminal app for macOS/Linux), its local server, and the phone web app.
+**Date:** 22 December 2026 (first edition 21 December 2026) · **Scope:** the computer apps (Windows app; desktop app for macOS/Linux, which also runs in a terminal), their local server, and the phone web app.
 
-This report describes the security design, what was tested, the **actual results**, and the known limitations. Every result listed as passed was run on the date above. Anything that was not run says so.
+This report describes the security design, what was tested, the **actual results**, and the known limitations. Every result listed as passed was actually run, on the date given in its section. Anything that was not run says so.
 
 ---
 
@@ -71,7 +71,8 @@ Every time the phone connects, both sides make **new ephemeral X25519 keys** and
 ### 2.6 Firewall
 
 - **Windows:** the installer (all-users install) and the in-app button create one inbound rule for the AirBridge program only, **Private profile only**, remote addresses **LocalSubnet** only. Never Public. Re-creating removes the old rule first (no duplicates), and the uninstaller removes it. The app warns when the current network is marked Public and explains how to change it.
-- **macOS / Ubuntu:** the terminal app never runs `sudo` or changes the firewall. It detects an active ufw and prints the exact commands to allow (and later remove) only your local subnet and port; on macOS it prints the `socketfilterfw` commands.
+- **macOS / Ubuntu:** AirBridge never runs `sudo` or changes the firewall. It detects an active ufw and shows the exact commands (with a Copy button in the window; printed in the terminal version) to allow, and later remove, only your local subnet and port. On macOS it shows the `socketfilterfw` commands for the app bundle, and the app asks for Local Network access with a plain explanation.
+- **Received files are marked as downloaded:** Mark of the Web on Windows, the quarantine attribute on macOS, so the system checks programs and scripts before they first open.
 - The app also warns when a VPN adapter is active, and reports when the computer cannot reach its own address.
 
 ### 2.7 Panic button
@@ -80,23 +81,25 @@ Every time the phone connects, both sides make **new ephemeral X25519 keys** and
 
 ---
 
-## 3. Test results (run 21 December 2026)
+## 3. Test results (run 21 and 22 December 2026)
 
 | Suite | What it covers | Result |
 | --- | --- | --- |
-| Server and security tests (xUnit, `dotnet test --project AirBridge.Tests`) | Pairing (correct code, man-in-the-middle, reveal-once, lockout after 5 wrong codes, expiry, rate limit, disabled pairing, low-order keys); connection handshake; signatures and replay; IP binding; encrypted bodies and tampering; idle and trust expiry; confirm-every-connection; Forget device wipes keys; Stop Sharing; Origin/Host/cross-site blocking; oversize bodies; security headers; path traversal, reserved names, alternate data streams; encrypted upload/download with **tampered, reordered, truncated, wrong-key and wrong-length chunks**; SHA-256 mismatch deletes the partial file; resume; Mark of the Web; encrypted WebSocket and forged messages; PIN hashing and lockout; data protection; log scrubbing; cross-implementation crypto vectors | **103 / 103 passed** |
+| Server and security tests (xUnit, `dotnet test --project AirBridge.Tests`) | Pairing (correct code, man-in-the-middle, reveal-once, lockout after 5 wrong codes, expiry, rate limit, disabled pairing, low-order keys); connection handshake; signatures and replay; IP binding; encrypted bodies and tampering; idle and trust expiry; confirm-every-connection; Forget device wipes keys; Stop Sharing; Origin/Host/cross-site blocking; oversize bodies; security headers; path traversal, reserved names, alternate data streams; encrypted upload/download with **tampered, reordered, truncated, wrong-key and wrong-length chunks**; SHA-256 mismatch deletes the partial file; resume; Mark of the Web; encrypted WebSocket and forged messages; PIN hashing and lockout; data protection; log scrubbing; cross-implementation crypto vectors; the macOS quarantine mark | **105 / 105 passed** (22 Dec; on Windows. CI now also runs the suite on Ubuntu and macOS) |
 | Fuzz tests (part of the above, fixed seed) | 20,000 random file names (never escape the folder, no unsafe characters); 3,000 mutated ciphertexts (never decrypt, never throw); 260 garbage API requests (never a server error) | **passed** — they found 3 real issues, all fixed: a name beginning with `..` was wrongly refused, truncation could leave a trailing dot, invisible direction characters were kept |
 | Phone crypto tests (Vitest, `npm test`) | Same vectors as the computer; tamper, reorder, truncate, wrong key; chunk counting; low-order keys; man-in-the-middle code mismatch | **6 / 6 passed** |
 | Phone type check (`tsc`) | Whole phone app | **passed** |
 | Windows end-to-end acceptance (real app + WebKit iPhone emulation, `AirBridge.Tests/e2e/acceptance.mjs`) | Launch, QR code, pairing with matching codes and confirmation on both sides, encrypted transfers both ways with SHA-256 check, Quick Save, 64 MB transfers, refusing to turn encryption off without the warning, settings encrypted at rest, PIN (correct and wrong), themes, languages, legal pages, startup entry (no duplicates), tray behaviour, clean exit | **20 / 20 automated checks passed**, 1 manual (tray menu, which UI Automation cannot reach) |
 | Terminal app end-to-end (`AirBridge.Tests/e2e/host-smoke.mjs`, run on Windows) | Start, LAN address, pairing with matching codes, encrypted transfers both ways with SHA-256, settings and device list encrypted at rest, Stop Sharing, Forget all | **8 / 8 passed** |
-| .NET security analyzers (all security rules, as errors) | Server, terminal app, tests, Windows app | **0 findings** |
+| macOS/Linux desktop app end-to-end (`AirBridge.Tests/e2e/gui-smoke.mjs`, the real window driven through UI Automation, run on Windows, 22 Dec) | Opens and starts sharing on a private address; choosing the folder with the folder picker; pairing with matching codes and confirmation required in the window; encrypted transfers both ways (phone → computer accepted in the window, computer → phone chosen with the file picker) with SHA-256 match; turning encryption off needs the warning; PIN stored only as a hash in encrypted settings; Forget device; Stop Sharing; closing the window quits; device list encrypted at rest | **11 / 11 passed** (two runs). Testing found and fixed 2 bugs: closing the window hung, and switches had no names for screen readers |
+| Windows installer on a real PC (22 Dec, per-user install) | Upgrade over a running older version (closes it cleanly, keeps settings), Installed apps shows version 1.1.0 and the publisher name, Start menu shortcut, app starts and serves; silent uninstall removes program files, shortcut, Installed apps entry and startup entry and keeps settings; reinstall leaves exactly one Installed apps entry | **passed** after fixing 1 bug: Setup refused to continue while AirBridge was running instead of closing it. **Not tested:** the all-users (administrator) install, which is the mode that creates the firewall rule |
+| .NET security analyzers (all security rules, as errors) | Server, macOS/Linux app, terminal app, tests, Windows app | **0 findings** |
 | `dotnet list package --vulnerable --include-transitive` | All NuGet packages | **0 vulnerable** |
 | `npm audit` | Phone app (incl. development tools) | **0 vulnerabilities** (the test runner was upgraded from Vitest 3 to 5 to fix 3 advisories in development-only packages) |
 | Secret scan of every committed file (pattern scan: private keys, cloud/API tokens, passwords, certificate files) | Repository | **0 findings** |
 | CodeQL (C#, JavaScript/TypeScript, security-extended) on GitHub | Repository | **C#: 0 alerts. JavaScript: 1 medium alert** (`js/missing-origin-check` in the phone's file-hashing worker). It is a dedicated worker, which only its own page can message, so it was not exploitable; an origin check and message validation were added anyway. |
 | gitleaks secret scan on GitHub (full history) | Repository | **Passed** after allow-listing the two cryptography test-vector files (their values come from fixed dummy inputs and are not secrets); the first run flagged exactly those two lines |
-| GitHub CI on Windows and Ubuntu | Tests, Windows app build, vulnerability scans; terminal app build and live start-up check on Ubuntu | **Passed** (a test that was timing-sensitive on the slower CI machine was fixed first) |
+| GitHub CI on Windows, Ubuntu and macOS | Tests, Windows app build, vulnerability scans; on Ubuntu and macOS: the test suite, the terminal build, and the desktop app opening its window (Ubuntu under a virtual display) and in terminal mode, each checked live | **Passed** (a test that was timing-sensitive on the slower CI machine was fixed first) |
 
 ## 4. OWASP ASVS 4.0 checklist (relevant parts)
 
@@ -119,7 +122,7 @@ Every time the phone connects, both sides make **new ephemeral X25519 keys** and
 
 1. **The phone page is delivered over plain HTTP by default.** File contents and names are encrypted end to end, but the page's code itself arrives unencrypted. An *active* attacker on the same Wi-Fi could, in principle, replace that code before it reaches the phone and thereby defeat the protection. Defences: use AirBridge on trusted, password-protected Wi-Fi; or turn on **HTTPS** in Settings and check the certificate fingerprint shown on the computer when Safari asks. A self-signed certificate cannot be trusted automatically by Safari; this is a limitation of local-network web apps.
 2. **Large encrypted downloads to the phone:** encrypted files are decrypted inside the phone's browser, which must hold the whole file in memory. Above the in-page limit (default 512 MB, configurable), the computer refuses to send a file encrypted and explains why. Sending large files from the phone to the computer has no such limit.
-3. **Not tested on a real iPhone or a real Mac.** The phone side was tested in WebKit (Safari's engine) emulating an iPhone 15. The terminal app was tested end to end on Windows; on Ubuntu and macOS the GitHub CI builds it and checks that it starts and serves the phone page, but pairing and transfers were not run there.
+3. **Not tested on a real iPhone or a real Mac.** The phone side was tested in WebKit (Safari's engine) emulating an iPhone 15. The macOS/Linux app and the terminal version were tested end to end on Windows; on Ubuntu and macOS the GitHub CI checks that they open and serve the phone page, but pairing and transfers were not run there.
 4. **No independent audit.** The design uses only standard primitives and libraries, but has not been reviewed by an external security firm.
 5. **Unsigned builds** trigger Windows SmartScreen and macOS Gatekeeper warnings unless a code-signing certificate is configured. Always compare downloads with `checksums.txt`.
 6. **VPN and client-isolation detection** are best-effort hints (by adapter name and a self-reachability check), not guarantees.

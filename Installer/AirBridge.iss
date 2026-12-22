@@ -2,7 +2,7 @@
 ; Produces Installer\Output\AirBridge-Setup.exe
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"
@@ -52,8 +52,8 @@ WizardStyle=modern
 SignTool=absign
 SignedUninstaller=yes
 #endif
-; Refuse to overwrite files while AirBridge runs; [Code] asks it to exit cleanly first.
-AppMutex=AirBridge.Running
+; No AppMutex: Setup would then refuse before [Code] runs. PrepareToInstall and InitializeUninstall
+; ask a running AirBridge to exit cleanly ("--exit") and refuse only if it is still running.
 CloseApplications=no
 
 [Languages]

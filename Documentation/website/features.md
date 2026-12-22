@@ -32,5 +32,5 @@
 ## Platforms
 
 - **Windows 10 (2004) and Windows 11** — full app with installer or portable version.
-- **macOS 14 or later** and **Ubuntu 22.04 or later** — terminal app with the same security.
+- **macOS 14 or later** and **Ubuntu 22.04 or later** — desktop app with the same security (also runs in a terminal).
 - **Phone:** iPhone with Safari (iOS 15 or later).

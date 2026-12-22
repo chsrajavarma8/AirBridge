@@ -46,7 +46,7 @@ AirBridge never overwrites silently. It asks, or saves a numbered copy such as *
 AirBridge is designed and tested for iPhone with Safari. Other phone browsers are not officially supported yet.
 
 **16. Does it work on macOS and Linux?**
-Yes, as a terminal app with the same security: you see the QR code and pairing code in the terminal and type short commands.
+Yes. AirBridge for macOS and Ubuntu is a desktop app with the same security: the QR code, pairing code, sending, devices and settings are all in its window. It can also run in a terminal (for example over SSH).
 
 **17. Why does Windows say "Windows protected your PC"?**
 The download isn't signed with a paid certificate yet. Check the file against `checksums.txt`, then choose **More info → Run anyway**.

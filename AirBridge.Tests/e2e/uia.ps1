@@ -8,6 +8,7 @@ param(
   [int]$TimeoutMs = 10000
 )
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8   # names with ✓, …, emoji
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $AE = [System.Windows.Automation.AutomationElement]
 $TS = [System.Windows.Automation.TreeScope]
@@ -156,7 +157,7 @@ public static class AbDlg {
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
   public static IntPtr FileNameEdit(IntPtr dlg) {
     IntPtr box = GetDlgItem(dlg, 1148);                       // ComboBoxEx32 (or a plain Edit)
-    if (box == IntPtr.Zero) return IntPtr.Zero;
+    if (box == IntPtr.Zero) return GetDlgItem(dlg, 1152);     // folder picker: the "Folder:" Edit
     IntPtr combo = FindWindowEx(box, IntPtr.Zero, "ComboBox", null);
     IntPtr edit = FindWindowEx(combo != IntPtr.Zero ? combo : box, IntPtr.Zero, "Edit", null);
     return edit != IntPtr.Zero ? edit : box;
@@ -203,6 +204,13 @@ public static class AbDlg {
     foreach ($w in Get-Windows) {
       $all = $w.FindAll($TS::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
       foreach ($e in $all) { if ($e.Current.AutomationId) { "{0}`t{1}`t{2}" -f $e.Current.AutomationId, $e.Current.ControlType.ProgrammaticName, $e.Current.Name } }
+    }
+  }
+  "names" {
+    # Every named element (type and name): for windows whose controls carry no AutomationId.
+    foreach ($w in Get-Windows) {
+      $all = $w.FindAll($TS::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+      foreach ($e in $all) { if ($e.Current.Name) { "{0}`t{1}" -f ($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''), $e.Current.Name } }
     }
   }
   default { throw "Unknown action $Action" }

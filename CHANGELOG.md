@@ -2,6 +2,20 @@
 
 All notable changes to AirBridge are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] – 2026-12-22
+
+### Added
+- Desktop app for macOS and Ubuntu, with a window like the Windows app: QR code, pairing codes to confirm, accepting files, sending files and folders (picker or drag and drop), paired devices, security settings, optional PIN, Stop Sharing, and the legal pages. It can still run in a terminal with `--terminal`, and does so automatically when there is no graphical session (for example over SSH).
+- macOS: AirBridge.app bundle (in the .dmg and .zip) that asks for local network access with a clear explanation.
+- Ubuntu: the .deb adds AirBridge to the applications menu; `airbridge` still starts the terminal version.
+- On macOS, files you receive get the system's "downloaded" quarantine mark, so macOS checks apps and scripts before they first open (Windows already marks received files the same way).
+- End-to-end test of the macOS/Ubuntu app window, and CI checks that it opens and starts sharing on Ubuntu and macOS.
+- Real screenshots in the README.
+
+### Fixed
+- Closing the macOS/Ubuntu app window now always stops sharing and quits.
+- Switches in the macOS/Ubuntu app have names for screen readers.
+
 ## [1.0.0] – 2026-12-21
 
 First public release.

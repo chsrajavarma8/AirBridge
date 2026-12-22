@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    AirBridge sends no telemetry, and its build should not either. The Avalonia UI library (used by the
+    macOS/Linux app) ships a build step that reports anonymous build statistics; this project has no
+    Avalonia licence, which its terms allow to opt out. Replacing that target with an empty one turns it
+    off for every build (the documented switch, AVALONIA_TELEMETRY_OPTOUT=1, is also set in CI).
+  -->
+  <Target Name="AvaloniaStats" />
+</Project>

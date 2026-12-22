@@ -178,6 +178,8 @@ def build() -> str:
     today = datetime.date.today().strftime("%d %B %Y")
     icon_path = os.path.join(os.path.dirname(ROOT), "AirBridge.Mobile", "public", "icon-192.png")
     icon = base64.b64encode(open(icon_path, "rb").read()).decode()
+    props = open(os.path.join(os.path.dirname(ROOT), "Directory.Build.props"), encoding="utf-8").read()
+    version = re.search(r"<Version>([^<]+)</Version>", props).group(1)
     body = [f"""
 <section class="cover">
   <img class="mark" src="data:image/png;base64,{icon}" alt="AirBridge icon">
@@ -185,7 +187,7 @@ def build() -> str:
   <div class="sub">Complete Project Guide</div>
   <div class="meta">
     Secure file sharing between your computer and your phone over your own Wi-Fi<br>
-    Version 1.0 · {today}<br><br>
+    Version {version} · {today}<br><br>
     Developed by <strong>Chekuri Satyanarayana Raja Varma</strong><br>
     https://github.com/chsrajavarma8/AirBridge
   </div>

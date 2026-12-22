@@ -2,6 +2,7 @@
   <Project Path="AirBridge.Desktop/AirBridge.Desktop.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="AirBridge.Gui/AirBridge.Gui.csproj" />
   <Project Path="AirBridge.Host/AirBridge.Host.csproj" />
   <Project Path="AirBridge.Server/AirBridge.Server.csproj" />
   <Project Path="AirBridge.Tests/AirBridge.Tests.csproj" />

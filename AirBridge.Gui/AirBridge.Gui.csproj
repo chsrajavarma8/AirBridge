@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    AirBridge desktop app for macOS and Linux (also runs on Windows): a window with the QR code,
+    pairing codes, incoming files, sending, devices and security settings. It hosts the same
+    server, pairing, encryption and transfer engine as the Windows app and the terminal app.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>AirBridge</AssemblyName>
+    <RootNamespace>AirBridge.Gui</RootNamespace>
+    <ApplicationIcon>..\AirBridge.Desktop\Assets\AirBridge.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <StartupObject>AirBridge.Gui.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AirBridge.Server\AirBridge.Server.csproj" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\AirBridge.Host\HostSettings.cs" Link="Terminal\HostSettings.cs" />
+    <Compile Include="..\AirBridge.Host\Program.cs" Link="Terminal\Program.cs" />
+    <EmbeddedResource Include="..\AirBridge.Mobile\public\icon-192.png" Link="icon.png" LogicalName="icon.png" />
+    <Content Include="..\Documentation\Legal\*.md" Link="Legal\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\AirBridge.Mobile\dist\**\*" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

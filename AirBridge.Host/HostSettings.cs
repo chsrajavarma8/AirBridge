@@ -24,6 +24,8 @@ public sealed class HostSettings
     public int TrustDays { get; set; } = 30;
     public int InPageLimitMb { get; set; } = 512;
     public bool UseHttps { get; set; }
+    /// <summary>Optional app PIN (desktop window only), stored as a salted PBKDF2 hash, never in clear.</summary>
+    public string? PinHash { get; set; }
 }
 
 /// <summary>Live configuration for the server, backed by <see cref="HostSettings"/>.</summary>

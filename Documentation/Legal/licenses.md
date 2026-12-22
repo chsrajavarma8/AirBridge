@@ -1,6 +1,6 @@
 # Open-source licenses
 
-**Last updated: 21 December 2026**
+**Last updated: 22 December 2026**
 
 AirBridge itself is © 2026 Chekuri Satyanarayana Raja Varma and released under the MIT License.
 
@@ -16,6 +16,15 @@ AirBridge is built with the following components. Each is used under its license
 - **QRCoder 1.10.0** – © Raffael Herrmann and contributors – MIT
 - **BouncyCastle Cryptography 2.7** – © The Legion of the Bouncy Castle Inc. – MIT
 - **Serilog 4.3, Serilog.Extensions.Logging 10.0, Serilog.Sinks.File 8.0, Serilog.AspNetCore 10.0** – © Serilog Contributors – Apache-2.0
+
+## macOS and Linux app window
+
+- **Avalonia 12.2** (Avalonia, Desktop, Themes.Fluent, Skia, HarfBuzz, X11, FreeDesktop, Native) – © The Avalonia Project – MIT
+- **Inter font** (Avalonia.Fonts.Inter) – © The Inter Project Authors – SIL Open Font License 1.1
+- **SkiaSharp 3.119** – © Microsoft Corporation – MIT; includes **Skia** – © Google LLC – BSD-3-Clause
+- **HarfBuzzSharp 8.3** – © Microsoft Corporation – MIT; includes **HarfBuzz** – © HarfBuzz contributors – MIT ("Old MIT")
+- **Tmds.DBus.Protocol** – © Tom Deseyn – MIT
+- **MicroCom.Runtime** – © Nikita Tsukanov – MIT
 
 ## Phone web app
 

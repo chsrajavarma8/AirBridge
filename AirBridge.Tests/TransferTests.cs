@@ -378,9 +378,18 @@ public sealed class TransferTests : IAsyncLifetime
     public async Task ReceivedFiles_AreMarkedAsFromTheInternet()
     {
         var (_, _, info) = await SendToLaptopAsync("motw.exe", 10);
-        if (!OperatingSystem.IsWindows()) return;
-        var zone = File.ReadAllText(info.LocalPath! + ":Zone.Identifier");
-        Assert.Contains("ZoneId=3", zone);
+        if (OperatingSystem.IsWindows())
+        {
+            var zone = File.ReadAllText(info.LocalPath! + ":Zone.Identifier");
+            Assert.Contains("ZoneId=3", zone);
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("xattr") { ArgumentList = { "-p", "com.apple.quarantine", info.LocalPath! }, RedirectStandardOutput = true };
+            using var p = System.Diagnostics.Process.Start(psi)!;
+            Assert.EndsWith(";AirBridge;", p.StandardOutput.ReadToEnd().Trim());
+            p.WaitForExit();
+        }
     }
 
     [Fact]

@@ -495,14 +495,22 @@ public sealed class TransferManager : IDisposable
     }
 
     /// <summary>
-    /// Windows: tag the received file as coming from another computer (Mark of the Web, zone 3),
-    /// so SmartScreen, Office Protected View and antivirus treat it like a download.
+    /// Tags the received file as coming from another computer, so the system treats it like a download.
+    /// Windows: Mark of the Web (zone 3) for SmartScreen, Office Protected View and antivirus.
+    /// macOS: the quarantine attribute, so Gatekeeper checks apps and scripts before they first open.
     /// </summary>
     static void MarkOfTheWeb(string path)
     {
-        if (!OperatingSystem.IsWindows()) return;
-        try { File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
-        catch { /* not NTFS (e.g. FAT32/exFAT USB drive): no alternate data streams */ }
+        if (OperatingSystem.IsWindows())
+        {
+            try { File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
+            catch { /* not NTFS (e.g. FAT32/exFAT USB drive): no alternate data streams */ }
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            try { Quarantine.Mark(path); }
+            catch { /* file system without extended attributes */ }
+        }
     }
 
     /// <summary>Moves the verified .part file to its final place. Never overwrites silently.</summary>

@@ -25,39 +25,39 @@
 ## macOS
 
 1. Download the `.dmg` for your Mac (Apple silicon: `osx-arm64`; Intel: `osx-x64`).
-2. Open it and drag the **AirBridge** folder into **Applications**.
+2. Open it and drag **AirBridge** onto **Applications**.
 
-   > _Screenshot placeholder: the disk image window with the AirBridge folder._
+   > _Screenshot placeholder: the disk image window with AirBridge and the Applications folder._
 
-3. Open **Terminal** and run:
+3. Open **AirBridge** from Applications. The first time, macOS says it can't check the developer, because the app isn't signed with an Apple Developer ID: right-click **AirBridge**, choose **Open**, then **Open** again. (Or open **System Settings → Privacy & Security** and click **Open Anyway**.)
+4. When macOS asks whether AirBridge may accept incoming network connections, or find devices on your local network, click **Allow**.
+5. Scan the QR code in the AirBridge window with your iPhone. When the phone shows a code, check that the window shows the same code and click **Codes match – confirm**.
 
-   ```
-   /Applications/AirBridge/airbridge
-   ```
+**Terminal version** (same features, for use over SSH): `/Applications/AirBridge.app/Contents/MacOS/AirBridge --terminal`. Type `help` for all commands.
 
-4. The first time, macOS may block it because it isn't signed. Open **System Settings → Privacy & Security**, find the message about "airbridge" and click **Allow Anyway**, then run it again. (Alternatively, remove the download quarantine: `xattr -dr com.apple.quarantine /Applications/AirBridge`.)
-5. When macOS asks whether to allow incoming network connections, click **Allow**. If it asks to find devices on your local network, allow that too.
-6. Scan the QR code shown in Terminal with your iPhone. When the phone shows a code, compare it with the code in Terminal and type `confirm 1`.
-
-Type `help` for all commands. Press **Ctrl+C** to stop sharing and quit.
+**Uninstall:** drag AirBridge from Applications to the Bin. Settings stay in `~/Library/Application Support/AirBridge`; delete that folder to remove them.
 
 ## Ubuntu
 
 **Using the .deb package (recommended):**
 
 ```
-sudo apt install ./airbridge_1.0.0_amd64.deb
-airbridge
+sudo apt install ./airbridge_1.1.0_amd64.deb
 ```
+
+Then open **AirBridge** from the applications menu. For the terminal version, run `airbridge`.
 
 **Using the .tar.gz:**
 
 ```
-tar -xzf AirBridge-1.0.0-linux-x64.tar.gz
-./AirBridge/airbridge
+tar -xzf AirBridge-1.1.0-linux-x64.tar.gz
+./AirBridge/AirBridge                 # the app
+./AirBridge/airbridge-terminal        # or the terminal version
 ```
 
-If the ufw firewall is active, AirBridge prints the exact command to allow your local network (see the [firewall guide](firewall.md)). Then scan the QR code shown in the terminal, compare the codes and type `confirm 1`.
+If the ufw firewall is active, AirBridge shows the exact commands to allow your local network, with a Copy button (see the [firewall guide](firewall.md)). It never runs `sudo` for you. Then scan the QR code, check that both screens show the same code and confirm.
+
+Without a graphical desktop (for example over SSH), AirBridge starts the terminal version automatically.
 
 **Uninstall:** `sudo apt remove airbridge` (settings stay in `~/.config/airbridge`; delete that folder to remove them).
 

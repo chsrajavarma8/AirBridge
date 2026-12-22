@@ -49,19 +49,19 @@ Check whether it is on:
 If it is on, allow AirBridge (the commands need your password):
 
 ```
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /Applications/AirBridge/airbridge
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp /Applications/AirBridge/airbridge
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /Applications/AirBridge.app
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp /Applications/AirBridge.app
 ```
 
 Remove it again:
 
 ```
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --remove /Applications/AirBridge/airbridge
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --remove /Applications/AirBridge.app
 ```
 
-Also allow **Local Network** access for the Terminal app you use: System Settings → Privacy & Security → Local Network.
+Also allow **Local Network** access for AirBridge: System Settings → Privacy & Security → Local Network. (If you use the terminal version, allow it for your terminal app instead.)
 
-Type `firewall` in AirBridge to see these commands with the exact path of your copy.
+The AirBridge window shows these commands with the exact path of your copy and a Copy button. In the terminal version, type `firewall`.
 
 ## Ubuntu (ufw)
 
